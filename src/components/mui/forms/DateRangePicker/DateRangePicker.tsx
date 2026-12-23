@@ -1,9 +1,8 @@
 import { DateRangePicker as DateRangePickerMui } from '@mui/x-date-pickers-pro'
-import { forwardRef } from 'react'
 import { Controller } from 'react-hook-form'
 
 import Paper from '../../Paper'
-import TextInput from '../TextInput'
+import PickerTextField from '../DatePicker/PickerTextField'
 
 import type { FC } from 'react'
 import type {
@@ -12,24 +11,21 @@ import type {
     FieldValues
 } from 'react-hook-form'
 
-import type { TextFieldProps } from '@mui/material'
 import type {
     DateRange,
     DateRangePickerProps as MuiDateRangePickerProps,
+    PickerValidDate,
     PickersShortcutsItem
 } from '@mui/x-date-pickers-pro'
 
-type DateRangePickerProps = Omit<
-    MuiDateRangePickerProps<Date>,
-    'renderInput'
-> & {
+type DateRangePickerProps = Omit<MuiDateRangePickerProps, 'label'> & {
     fieldName: string
     control?: Control<FieldValues>
     error?: boolean
     helperText?: string
     label?: string
     mask?: string
-    shortcuts?: PickersShortcutsItem<DateRange<Date>>[]
+    shortcuts?: PickersShortcutsItem<DateRange<PickerValidDate>>[]
 }
 
 const DateRangePicker: FC<DateRangePickerProps> = ({
@@ -68,44 +64,22 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
         }
     }
 
-    let slotProps: any = undefined
-    if (shortcuts) {
-        slotProps = {
-            shortcuts: {
-                items: shortcuts
-            }
-        }
+    const slotProps: any = {
+        textField: { error, helperText },
+        ...(shortcuts && { shortcuts: { items: shortcuts } })
     }
 
     const renderPicker = (
         field: ControllerRenderProps<FieldValues, string>
     ) => (
         <DateRangePickerMui
-            localeText={{ end: '', start: label }}
+            label={label}
             onAccept={(range) => handleChange(range, field)}
             slotProps={slotProps}
             disabled={disabled}
             slots={{
                 desktopPaper: Paper,
-                /*
-                field: forwardRef(function SingleInputDateRange(props, ref) {
-                    return <SingleInputDateRangeField {...props} ref={ref} />
-                }),
-                */
-                fieldSeparator: () => null,
-                textField: forwardRef(function TextField(
-                    props: TextFieldProps,
-                    ref: any
-                ) {
-                    return (
-                        <TextInput
-                            {...props}
-                            ref={ref}
-                            error={error}
-                            helperText={helperText}
-                        />
-                    )
-                })
+                textField: PickerTextField
             }}
             {...props}
         />

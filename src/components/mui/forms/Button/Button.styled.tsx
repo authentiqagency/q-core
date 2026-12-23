@@ -46,11 +46,11 @@ export const Element = styled(
         }
     }
 
-    &.${buttonClasses.containedPrimary} {
+    &.${buttonClasses.contained}.${buttonClasses.colorPrimary} {
         background-color: var(--_backgroundColor);
     }
 
-    &.${buttonClasses.outlinedSecondary} {
+    &.${buttonClasses.outlined}.${buttonClasses.colorSecondary} {
         border-radius: var(--_borderRadius);
     }
 

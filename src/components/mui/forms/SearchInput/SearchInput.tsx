@@ -25,23 +25,25 @@ const SearchInput: FC<SearchInputProps> = ({ value, clear, ...props }) => {
             ref={inputRef}
             round
             hiddenLabel
-            InputProps={{
-                endAdornment: (
-                    <InputAdornment position="end">
-                        <IconButton
-                            edge="end"
-                            onClick={
-                                value
-                                    ? () => {
-                                          clear()
-                                          focus()
-                                      }
-                                    : focus
-                            }>
-                            {value ? <Clear /> : <SearchIcon />}
-                        </IconButton>
-                    </InputAdornment>
-                )
+            slotProps={{
+                input: {
+                    endAdornment: (
+                        <InputAdornment position="end">
+                            <IconButton
+                                edge="end"
+                                onClick={
+                                    value
+                                        ? () => {
+                                              clear()
+                                              focus()
+                                          }
+                                        : focus
+                                }>
+                                {value ? <Clear /> : <SearchIcon />}
+                            </IconButton>
+                        </InputAdornment>
+                    )
+                }
             }}
             {...props}
             value={value}

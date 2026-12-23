@@ -1,21 +1,20 @@
 import { DatePicker as MuiDatePicker } from '@mui/x-date-pickers-pro'
-import { forwardRef, useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Controller } from 'react-hook-form'
 
 import Paper from '../../Paper'
-import TextInput from '../TextInput'
+import PickerTextField from './PickerTextField'
 
-import type { FC, FocusEvent, Ref } from 'react'
+import type { FC, FocusEvent } from 'react'
 import type {
     Control,
     ControllerRenderProps,
     FieldValues
 } from 'react-hook-form'
 
-import type { TextFieldProps } from '@mui/material'
 import type { DatePickerProps as MuiDatePickerProps } from '@mui/x-date-pickers-pro'
 
-type DatePickerProps = Omit<MuiDatePickerProps<Date>, 'renderInput'> & {
+type DatePickerProps = MuiDatePickerProps & {
     control?: Control<FieldValues>
     error?: boolean
     required?: boolean
@@ -26,29 +25,6 @@ type DatePickerProps = Omit<MuiDatePickerProps<Date>, 'renderInput'> & {
     /** @deprecated no longer supported by MUI X, ignored */
     clearText?: string
 }
-
-type PickerTextFieldProps = TextFieldProps & {
-    ownerState?: unknown
-    onDateBlur?: (value: string) => void
-}
-
-// Defined outside of the render so React keeps the same component type
-// between renders and does not remount the input (focus loss while typing).
-const PickerTextField = forwardRef(function PickerTextField(
-    { ownerState: _ownerState, onDateBlur, ...props }: PickerTextFieldProps,
-    ref: Ref<HTMLDivElement>
-) {
-    return (
-        <TextInput
-            {...(props as any)}
-            ref={ref}
-            style={{ width: '100%' }}
-            onBlur={(e: FocusEvent<HTMLInputElement>) =>
-                onDateBlur?.(e.target.value)
-            }
-        />
-    )
-})
 
 const DatePicker: FC<DatePickerProps> = ({
     control,
@@ -65,6 +41,9 @@ const DatePicker: FC<DatePickerProps> = ({
     ...props
 }) => {
     const pickerRef = useRef<HTMLDivElement | null>(null)
+    // Date being typed. MUI reports every keystroke ("2" of 2025 is year 2), so
+    // it is only passed on when the field is left.
+    const [draft, setDraft] = useState<Date | null | undefined>(undefined)
 
     const handleChange = (
         date: Date | null,
@@ -81,33 +60,36 @@ const DatePicker: FC<DatePickerProps> = ({
     }
 
     const handleBlur = (
-        value: string,
+        event: FocusEvent<HTMLDivElement>,
         field: ControllerRenderProps<FieldValues, string>
     ) => {
-        if (value === 'DD.MM.YYYY') {
-            return handleChange(null, field)
-        }
+        const isStillInside = event.currentTarget.contains(event.relatedTarget)
 
-        const [day, month, year] = value.split('.')
-        if (!day || !month || !year) {
-            return handleChange(null, field)
-        }
+        if (draft === undefined || isStillInside) return
 
-        handleChange(
-            new Date(parseInt(year), parseInt(month) - 1, parseInt(day)),
-            field
-        )
+        // Incomplete dates are invalid or have a year with less than 4 digits
+        const isComplete = !!draft && draft.getFullYear() >= 1000
+
+        setDraft(undefined)
+        handleChange(isComplete ? draft : null, field)
     }
 
     const renderPicker = (
         field: ControllerRenderProps<FieldValues, string>
     ) => (
         <div
+            onBlur={(event) => handleBlur(event, field)}
             ref={(ref) => {
                 pickerRef.current = ref
             }}>
             <MuiDatePicker
-                value={field.value ? new Date(field.value) : null}
+                value={
+                    draft !== undefined
+                        ? draft
+                        : field.value
+                        ? new Date(field.value)
+                        : null
+                }
                 label={label}
                 format="dd.MM.yyyy"
                 {...props}
@@ -124,19 +106,27 @@ const DatePicker: FC<DatePickerProps> = ({
                     },
                     field: {
                         clearable,
-                        onClear: () => handleChange(null, field),
+                        onClear: () => {
+                            setDraft(undefined)
+                            handleChange(null, field)
+                        },
                         ...(slotProps?.field as object)
                     },
                     textField: {
                         required,
                         error,
                         helperText,
-                        onDateBlur: (value: string) =>
-                            handleBlur(value, field),
                         ...(slotProps?.textField as object)
                     } as any
                 }}
-                onAccept={(date) => handleChange(date, field)}
+                onChange={(date) => setDraft(date)}
+                onAccept={(date, { source }) => {
+                    // Typed input is reported as 'field' or 'unknown'
+                    if (source !== 'view') return
+
+                    setDraft(undefined)
+                    handleChange(date, field)
+                }}
             />
         </div>
     )

@@ -6,7 +6,6 @@ import throttle from 'lodash.throttle'
 import Script from 'next/script'
 import { FC, HTMLAttributes, useEffect, useMemo, useRef, useState } from 'react'
 
-import Paper from '../../Paper'
 import Autocomplete, { Option } from '../Autocomplete'
 import TextInput, { TextInputProps } from '../TextInput'
 
@@ -47,9 +46,9 @@ const Address: FC<AddressProps> = ({
 }) => {
     const google = typeof window !== 'undefined' ? window.google : undefined
     const attributionElement = useRef<HTMLDivElement | null>(null)
-    const placesService = useRef<
-        google.maps.places.PlacesService | undefined
-    >(undefined)
+    const placesService = useRef<google.maps.places.PlacesService | undefined>(
+        undefined
+    )
     const autocompleteService = useRef<
         google.maps.places.AutocompleteService | undefined
     >(undefined)
@@ -191,7 +190,6 @@ const Address: FC<AddressProps> = ({
             />
             <div ref={attributionElement} />
             <Autocomplete
-                PaperComponent={Paper}
                 getOptionLabel={(option: { description: string } | undefined) =>
                     option?.description || ''
                 }
@@ -235,8 +233,8 @@ const Address: FC<AddressProps> = ({
 
                     return (
                         <Option {...props}>
-                            <Grid container alignItems="center">
-                                <Grid item xs>
+                            <Grid container sx={{ alignItems: 'center' }}>
+                                <Grid size="grow">
                                     {parts.map((part, index) => (
                                         <span
                                             key={index}
@@ -250,7 +248,7 @@ const Address: FC<AddressProps> = ({
                                     ))}
                                     <Typography
                                         variant="body2"
-                                        color="text.secondary">
+                                        sx={{ color: 'text.secondary' }}>
                                         {option?.structured_formatting
                                             ?.secondary_text || ''}
                                     </Typography>

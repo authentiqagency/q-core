@@ -59,32 +59,13 @@ const TextInput = (
         }
     }
 
-    props.inputProps = props.inputProps || {}
-    if (type === 'number') {
-        props.inputProps = {
-            ...props.inputProps,
-            inputMode: 'numeric',
-            pattern: '[\\.0-9]*',
-            type: 'number',
-            min,
-            max
-        }
-    } else if (type === 'email') {
-        props.inputProps = {
-            ...props.inputProps,
-            type: 'email'
-        }
-    } else if (type === 'tel') {
-        props.inputProps = {
-            ...props.inputProps,
-            type: 'tel'
-        }
-    } else if (type === 'password') {
-        props.inputProps = {
-            ...props.inputProps,
-            type: 'password'
-        }
-    }
+    // Attributes of the input element for the given type
+    const typeProps =
+        type === 'number'
+            ? { inputMode: 'numeric', max, min, pattern: '[\\.0-9]*', type }
+            : type === 'email' || type === 'tel' || type === 'password'
+            ? { type }
+            : undefined
 
     const getValue = (
         field: ControllerRenderProps<FieldValues, string>
@@ -98,10 +79,19 @@ const TextInput = (
 
     const renderInput = (field: ControllerRenderProps<FieldValues, string>) => (
         <Styled.Input
-            InputLabelProps={
-                props.multiline ? { sx: Styled.multilineLabelProps } : undefined
-            }
             {...props}
+            slotProps={
+                {
+                    ...props.slotProps,
+                    htmlInput: { ...props.slotProps?.htmlInput, ...typeProps },
+                    inputLabel: {
+                        ...(props.multiline && {
+                            sx: Styled.multilineLabelProps
+                        }),
+                        ...props.slotProps?.inputLabel
+                    }
+                } as TextInputProps['slotProps']
+            }
             round={round}
             onChange={(event: any) => handleChange(event, field)}
             value={getValue(field)}

@@ -4,7 +4,6 @@ import parse from 'autosuggest-highlight/parse'
 import { forwardRef } from 'react'
 import { Controller } from 'react-hook-form'
 import { vars } from '../../../../utils/string'
-import Paper from '../../Paper'
 import Autocomplete, { Option } from '../Autocomplete'
 import TextInput from '../TextInput'
 import MenuItem from '@mui/material/MenuItem'
@@ -154,7 +153,6 @@ const Select = (
 
     const renderSelect = (field: ControllerRenderProps<FieldValues, any>) => (
         <Autocomplete
-            PaperComponent={Paper}
             multiple={multiple}
             limitTags={limitTags}
             options={options}
